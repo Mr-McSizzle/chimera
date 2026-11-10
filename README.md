@@ -76,3 +76,74 @@ validation against physical flight data.
 
 CHIMERA is MIT-licensed. See [LICENSE](LICENSE) and
 [THIRD_PARTY.md](THIRD_PARTY.md) for upstream attribution and license details.
+
+## Milestone 002
+
+The experiment runner now drives the same Crazyflie 2.x physics and upstream
+PID controller through a headless PyBullet adapter. Kiro's scenario registry
+supplies the start position, targets, phase timing, and acceptance criteria.
+The runner commands zero RPM after the first ground contact in the landing
+phase. The Milestone 001 command and telemetry format remain available above.
+
+From the repository root, use the Python 3.12 virtual environment from the
+install instructions to run the example and repeat it with the same inputs.
+
+```bash
+source .venv/bin/activate
+python -m chimera.backend.experiments.cli --config configs/milestone-002-hover.json
+python -m chimera.backend.experiments.cli --config configs/milestone-002-hover.json --output runs/milestone-002-hover-repeat.json
+python -m chimera.backend.experiments.cli --scenario milestone_001 --controller pid --seed 0 --output runs/milestone-002-waypoints.json
+python -m chimera.backend.experiments.cli --scenario square_pattern --controller pid --seed 42 --output runs/milestone-002-square.json
+python -m unittest discover -s tests -v
+```
+
+The CLI uses the real PyBullet backend in DIRECT mode, which needs no display.
+The default flight is `hover_test` with PID stabilization, seed 42, and 240 Hz
+physics at 48 Hz control. `square_pattern` is also available. Use
+`--physics-hz` and `--control-hz` to override the rates. The physics rate
+must be an integer multiple of the control rate, and each phase must span
+whole control ticks. Paths in config files are relative to the working
+directory. The CLI exits with status 1 after saving a completed flight that
+fails its scenario criteria. The built-in scenarios check takeoff and waypoint
+settling, the full hover where present, and the final half-second of ground
+contact on the pad.
+
+Each experiment JSON report includes `config`, `telemetry`, `metrics`,
+`errors`, and `success`. `simulation_info` identifies the backend, model,
+rates, and reset seed. The report also records installed package versions,
+the upstream revision when available, platform information, and the CHIMERA
+source hash. In a Git checkout it records HEAD and whether the checkout was
+dirty. Telemetry uses the same per-sample fields and SI units as Milestone 001,
+with attitude represented as roll, pitch, and yaw in radians. The simulated
+timestamps are based on control ticks. The run ID and UTC creation time
+identify the individual report.
+
+Compare the two saved hover traces and their metrics on the same installation.
+
+```bash
+python - <<'PY'
+import json
+from pathlib import Path
+
+first = json.loads(Path("runs/milestone-002-hover.json").read_text())
+repeat = json.loads(Path("runs/milestone-002-hover-repeat.json").read_text())
+assert first["success"] and repeat["success"]
+assert first["telemetry"] == repeat["telemetry"]
+assert first["metrics"] == repeat["metrics"]
+print(f"Matched {len(first['telemetry'])} telemetry samples and all metrics.")
+PY
+```
+
+The seed is forwarded to Gymnasium's reset. These scenarios have fixed
+geometry and no randomized disturbances, so varying the seed does not imply a
+different trajectory. Repeatability was tested on x86-64 WSL2 Ubuntu with
+Python 3.12.3 and PyBullet 3.2.7 built from source. Cross-platform equality
+has not been established. The install's `pip check` reports upstream research
+packages that CHIMERA omits and an upstream setuptools minimum
+above the pinned build version. The experiment path uses the existing
+dependency pins.
+
+CHIMERA is a simulation-only research platform. These PyBullet results have
+not been validated against real-world flight data. This milestone covers
+scripted flight and PID stabilization. Biological visual processing is
+outside the experiment path.

@@ -1,0 +1,11 @@
+{
+  "scenario_name": "hover_test",
+  "controller_name": "pid",
+  "random_seed": 42,
+  "physics_hz": 240,
+  "control_hz": 48,
+  "output_path": "runs/milestone-002-hover.json",
+  "metadata": {
+    "description": "Headless Crazyflie PID hover and landing baseline"
+  }
+}

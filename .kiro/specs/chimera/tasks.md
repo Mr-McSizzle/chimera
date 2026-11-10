@@ -1,0 +1,362 @@
+# CHIMERA Experiment Infrastructure Tasks
+
+**Spec**: CHIMERA Experiment Framework v1.0  
+**Status**: In Progress  
+**Started**: 2026-11-10  
+
+---
+
+## Task Breakdown
+
+### ✅ Task 1: Project Setup and Documentation
+**Status**: COMPLETED  
+**Assigned**: Kiro Agent  
+**Estimated**: 1 hour  
+
+**Subtasks**:
+- [x] Create `.kiro/specs/chimera/` directory structure
+- [x] Write `requirements.md` with functional and non-functional requirements
+- [x] Write `design.md` with architecture and component specifications
+- [x] Create this `tasks.md` for tracking
+
+**Deliverables**:
+- Requirements document
+- Design document
+- Task tracking document
+
+---
+
+### 🔄 Task 2: Create Steering Guidelines
+**Status**: IN PROGRESS  
+**Assigned**: Kiro Agent  
+**Estimated**: 30 minutes  
+
+**Subtasks**:
+- [ ] Create `.kiro/steering/architecture.md` for code organization standards
+- [ ] Create `.kiro/steering/testing.md` for testing practices
+- [ ] Create `.kiro/steering/scientific-provenance.md` for research ethics
+
+**Deliverables**:
+- Architecture steering file
+- Testing steering file
+- Scientific provenance steering file
+
+---
+
+### 📋 Task 3: Implement Core Data Structures
+**Status**: PENDING  
+**Assigned**: Kiro Agent  
+**Estimated**: 1 hour  
+**Dependencies**: Task 2  
+
+**Subtasks**:
+- [ ] Create `backend/experiments/__init__.py`
+- [ ] Implement `Waypoint` dataclass in `scenarios.py`
+- [ ] Implement `Phase` dataclass in `scenarios.py`
+- [ ] Implement `TelemetrySample` dataclass in `telemetry.py`
+- [ ] Implement `ExperimentConfig` dataclass in `config.py`
+- [ ] Implement `ExperimentResult` dataclass in `telemetry.py`
+
+**Deliverables**:
+- Type-safe data structures with docstrings
+- Compatibility with existing telemetry format
+
+**Acceptance Criteria**:
+- All dataclasses have type hints
+- Conversion methods (to_dict, to_array) work correctly
+- JSON serialization/deserialization supported
+
+---
+
+### 📋 Task 4: Implement Simulation Interface
+**Status**: PENDING  
+**Assigned**: Kiro Agent  
+**Estimated**: 1 hour  
+**Dependencies**: Task 3  
+
+**Subtasks**:
+- [ ] Create `simulation_interface.py` with abstract `SimulationInterface`
+- [ ] Implement `MockSimulation` for testing
+- [ ] Implement `PyBulletSimulation` wrapping Codex's code
+- [ ] Add unit tests for `MockSimulation`
+
+**Deliverables**:
+- Abstract simulation interface
+- Mock implementation returning deterministic trajectories
+- PyBullet wrapper (integration only, no tests yet)
+
+**Acceptance Criteria**:
+- `MockSimulation` produces predictable outputs
+- Interface matches design specification
+- No modifications to `chimera/simulation.py`
+
+---
+
+### 📋 Task 5: Implement Scenario System
+**Status**: PENDING  
+**Assigned**: Kiro Agent  
+**Estimated**: 1.5 hours  
+**Dependencies**: Task 3  
+
+**Subtasks**:
+- [ ] Implement abstract `Scenario` base class
+- [ ] Implement `Milestone001Scenario` (backward compatible)
+- [ ] Implement `HoverTestScenario` (simple test case)
+- [ ] Implement `SquarePatternScenario` (extensibility demo)
+- [ ] Add scenario registry/factory
+- [ ] Write unit tests for each scenario
+
+**Deliverables**:
+- Three working scenarios
+- Scenario factory for lookup by name
+- Unit tests validating waypoint calculations
+
+**Acceptance Criteria**:
+- `Milestone001Scenario` matches existing flight plan exactly
+- All scenarios have documented success criteria
+- Scenarios can be instantiated by string name
+
+---
+
+### 📋 Task 6: Implement Controller System
+**Status**: PENDING  
+**Assigned**: Kiro Agent  
+**Estimated**: 1 hour  
+**Dependencies**: Task 3  
+
+**Subtasks**:
+- [ ] Implement abstract `ControllerInterface`
+- [ ] Implement `PIDController` wrapping `DSLPIDControl`
+- [ ] Implement `MockController` for testing
+- [ ] Implement `ControllerFactory`
+- [ ] Write unit tests for factory and mock controller
+
+**Deliverables**:
+- Controller interface and factory
+- PID and mock implementations
+- Unit tests
+
+**Acceptance Criteria**:
+- `PIDController` produces same outputs as existing code
+- `MockController` returns safe constant RPM
+- Factory can list and create controllers by name
+
+---
+
+### 📋 Task 7: Implement Telemetry System
+**Status**: PENDING  
+**Assigned**: Kiro Agent  
+**Estimated**: 1 hour  
+**Dependencies**: Task 3  
+
+**Subtasks**:
+- [ ] Implement `TelemetryRecorder` class
+- [ ] Add validation for non-finite values
+- [ ] Implement JSON serialization
+- [ ] Add statistics computation (max error, etc.)
+- [ ] Write unit tests for recording and export
+
+**Deliverables**:
+- Telemetry recorder with validation
+- JSON export matching existing format
+- Unit tests
+
+**Acceptance Criteria**:
+- Output JSON is compatible with existing tools
+- Non-finite values are detected and reported
+- Statistics are computed correctly
+
+---
+
+### 📋 Task 8: Implement Experiment Runner
+**Status**: PENDING  
+**Assigned**: Kiro Agent  
+**Estimated**: 2 hours  
+**Dependencies**: Tasks 4, 5, 6, 7  
+
+**Subtasks**:
+- [ ] Implement `ExperimentRunner` class
+- [ ] Add initialization with config and sim interface
+- [ ] Implement phase execution loop
+- [ ] Add success evaluation
+- [ ] Implement result persistence
+- [ ] Add error handling and cleanup
+- [ ] Write unit tests with mock simulation
+
+**Deliverables**:
+- Complete experiment runner
+- Unit tests with mock simulation
+- Error handling for common failure modes
+
+**Acceptance Criteria**:
+- Can run complete experiment with mock simulation
+- Telemetry is recorded at every control step
+- Results are saved to specified path
+- Exceptions are caught and logged
+
+---
+
+### 📋 Task 9: Implement CLI Interface
+**Status**: PENDING  
+**Assigned**: Kiro Agent  
+**Estimated**: 1 hour  
+**Dependencies**: Task 8  
+
+**Subtasks**:
+- [ ] Create `backend/experiments/cli.py`
+- [ ] Add argument parser for scenario, controller, seed, output
+- [ ] Support loading configuration from JSON file
+- [ ] Add `--list-scenarios` and `--list-controllers` commands
+- [ ] Add progress output and final summary
+- [ ] Update main `__main__.py` or create new entry point
+
+**Deliverables**:
+- CLI interface for running experiments
+- Help text and usage examples
+- Integration with experiment runner
+
+**Acceptance Criteria**:
+- Can run experiment from command line
+- Help text is clear and complete
+- Configuration file loading works
+- Error messages are helpful
+
+---
+
+### 📋 Task 10: Integration Testing
+**Status**: PENDING  
+**Assigned**: Kiro Agent  
+**Estimated**: 1.5 hours  
+**Dependencies**: Task 9  
+
+**Subtasks**:
+- [ ] Write integration test with mock simulation
+- [ ] Write integration test with real PyBullet (simple hover)
+- [ ] Write reproducibility test (two runs with same seed)
+- [ ] Write backward compatibility test (milestone 001 matches existing)
+- [ ] Document test execution in README
+
+**Deliverables**:
+- Integration test suite
+- Reproducibility validation
+- Backward compatibility proof
+
+**Acceptance Criteria**:
+- All integration tests pass
+- Reproducibility is demonstrated
+- Milestone 001 produces equivalent results to existing code
+
+---
+
+### 📋 Task 11: Documentation and Examples
+**Status**: PENDING  
+**Assigned**: Kiro Agent  
+**Estimated**: 1 hour  
+**Dependencies**: Task 10  
+
+**Subtasks**:
+- [ ] Update main README.md with experiment runner usage
+- [ ] Create `docs/experiment-guide.md` with examples
+- [ ] Document how to add new scenarios
+- [ ] Document how to add new controllers
+- [ ] Add example configuration files to `configs/` directory
+
+**Deliverables**:
+- Updated README
+- Experiment guide
+- Extension guide
+- Example configurations
+
+**Acceptance Criteria**:
+- Documentation is clear and complete
+- Examples run successfully
+- Extension process is documented
+
+---
+
+### 📋 Task 12: Dependency Audit and Licensing
+**Status**: PENDING  
+**Assigned**: Kiro Agent  
+**Estimated**: 30 minutes  
+**Dependencies**: Task 11  
+
+**Subtasks**:
+- [ ] Audit all dependencies (direct and transitive)
+- [ ] Verify license compatibility
+- [ ] Update THIRD_PARTY.md with new dependencies (if any)
+- [ ] Document version pins and rationale
+- [ ] Verify scientific provenance claims
+
+**Deliverables**:
+- Updated THIRD_PARTY.md
+- License compatibility matrix
+- Version documentation
+
+**Acceptance Criteria**:
+- All licenses are compatible with MIT
+- No new GPL dependencies
+- Attribution is complete and accurate
+
+---
+
+### 📋 Task 13: Final Validation and Handoff
+**Status**: PENDING  
+**Assigned**: Kiro Agent  
+**Estimated**: 30 minutes  
+**Dependencies**: Task 12  
+
+**Subtasks**:
+- [ ] Run full test suite
+- [ ] Execute example experiments
+- [ ] Verify no modifications to Codex's files
+- [ ] Generate final report
+- [ ] Create integration checklist for Codex
+
+**Deliverables**:
+- Test execution report
+- Integration checklist
+- Final summary document
+
+**Acceptance Criteria**:
+- All tests pass
+- No regressions in existing functionality
+- Integration requirements clearly documented
+
+---
+
+## Summary
+
+**Total Estimated Time**: ~13 hours  
+**Tasks Completed**: 1 / 13  
+**Tasks In Progress**: 1 / 13  
+**Tasks Pending**: 11 / 13  
+
+**Current Phase**: Specification and Setup  
+**Next Milestone**: Core Infrastructure Implementation  
+
+---
+
+## Risk Tracking
+
+| Risk | Status | Mitigation |
+|------|--------|------------|
+| Integration with Codex's code breaks | Monitoring | Use simulation interface abstraction |
+| PyBullet non-determinism | Not occurred | Document platform dependencies |
+| Scope creep from additional features | Monitoring | Strict adherence to requirements |
+| Test execution time too long | Not occurred | Use fast mock simulation for most tests |
+
+---
+
+## Notes
+
+- Keep backward compatibility with existing `chimera.simulation.run_mission()`
+- Do not modify any files in `chimera/simulation.py` or `chimera/__main__.py` unless necessary for integration
+- Prioritize mock simulation testing for speed
+- Use real PyBullet only for final integration validation
+- All experiment outputs must be JSON compatible with existing format
+
+---
+
+**Last Updated**: 2026-11-10  
+**Next Review**: After Task 10 completion  
+**Blockers**: None
