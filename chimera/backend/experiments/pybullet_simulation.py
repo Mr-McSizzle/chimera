@@ -13,6 +13,39 @@ from chimera.backend.experiments.config import validate_rates
 from chimera.backend.experiments.exceptions import SimulationError
 from chimera.backend.experiments.simulation_interface import SimulationInterface
 from chimera.simulation import CONTROL_HZ, PHYSICS_HZ
+from chimera.vision.capture import CameraConfig, CameraRecorder
+
+CAMERA_MOUNT_XYZ_M = (0.07, 0.0, 0.02)
+
+
+class _CameraAviary(CtrlAviary):
+    """Observe completed substeps while leaving the upstream step loop in charge."""
+
+    def __init__(self, camera: CameraRecorder, **kwargs: Any) -> None:
+        self._camera = camera
+        self._camera_tick = 0
+        super().__init__(**kwargs)
+
+    def _capture_if_due(self) -> None:
+        if self._camera.is_due(self._camera_tick):
+            position, orientation = bullet.getBasePositionAndOrientation(
+                int(self.getDroneIds()[0]), physicsClientId=self.CLIENT
+            )
+            rotation = np.array(bullet.getMatrixFromQuaternion(orientation)).reshape(3, 3)
+            camera_position = np.asarray(position) + rotation @ CAMERA_MOUNT_XYZ_M
+            self._camera.capture(self.CLIENT, self._camera_tick, camera_position, orientation)
+
+    def _physics(self, rpm: np.ndarray, nth_drone: int) -> None:
+        # The previous Bullet substep has completed before this call.
+        self._capture_if_due()
+        super()._physics(rpm, nth_drone)
+        self._camera_tick += 1
+
+    def step(self, action: np.ndarray) -> tuple:
+        """Capture a frame due at the final substep of this control interval."""
+        result = super().step(action)
+        self._capture_if_due()
+        return result
 
 
 class PyBulletSimulation(SimulationInterface):
@@ -22,13 +55,20 @@ class PyBulletSimulation(SimulationInterface):
     and steps physics, returning the upstream 20-element state without synthesis.
     """
 
-    def __init__(self, physics_hz: int = PHYSICS_HZ, control_hz: int = CONTROL_HZ) -> None:
+    def __init__(
+        self, physics_hz: int = PHYSICS_HZ, control_hz: int = CONTROL_HZ,
+        *, camera: CameraConfig | None = None,
+    ) -> None:
         """Configure fixed rates without allocating a Bullet client yet."""
         validate_rates(physics_hz, control_hz)
         self.physics_hz = physics_hz
         self.control_hz = control_hz
         self._env: CtrlAviary | None = None
         self._seed: int | None = None
+        self._camera_config = camera
+        if camera is not None:
+            camera.stride(physics_hz)
+        self.camera_recording: CameraRecorder | None = None
 
     def reset(self, start_pos: np.ndarray, seed: int) -> np.ndarray:
         """Reset the drone at the requested world position with an explicit seed."""
@@ -40,7 +80,7 @@ class PyBulletSimulation(SimulationInterface):
         self.close()
         self._seed = None
         try:
-            self._env = CtrlAviary(
+            env_options = dict(
                 drone_model=DroneModel.CF2X,
                 initial_xyzs=position.reshape(1, 3),
                 physics=Physics.PYB,
@@ -49,6 +89,11 @@ class PyBulletSimulation(SimulationInterface):
                 gui=False,
                 user_debug_gui=False,
             )
+            if self._camera_config is None:
+                self._env = CtrlAviary(**env_options)
+            else:
+                self.camera_recording = CameraRecorder(self._camera_config, self.physics_hz)
+                self._env = _CameraAviary(self.camera_recording, **env_options)
             observations, _ = self._env.reset(seed=seed)
             bullet.setPhysicsEngineParameter(
                 deterministicOverlappingPairs=1,

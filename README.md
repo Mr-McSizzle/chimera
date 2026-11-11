@@ -147,3 +147,24 @@ CHIMERA is a simulation-only research platform. These PyBullet results have
 not been validated against real-world flight data. This milestone covers
 scripted flight and PID stabilization. Biological visual processing is
 outside the experiment path.
+
+## Milestone 003A
+
+The standalone Flyvis benchmark uses a separate Python environment and
+records raw responses from an official pretrained model to three controlled
+visual stimuli. See the [neural experiment guide](docs/milestone-003a.md)
+for setup, model provenance, the inference API, and replay commands.
+
+## Milestone 003B
+
+Experiments can opt in to headless RGB capture at 60 Hz on the physics
+clock. The resulting archives can be loaded in the separate Flyvis
+environment. See the [virtual camera guide](docs/milestone-003b.md)
+for fixture commands, schema details, and offline inference.
+
+## Milestone 003C
+
+Saved experiments can link versioned Flyvis observation archives and
+load them from the physics environment. See the
+[neural observation guide](docs/milestone-003c.md) for the command and
+validation results.

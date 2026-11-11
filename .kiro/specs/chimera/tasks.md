@@ -324,7 +324,20 @@
 
 ---
 
-## Summary
+## Milestone 003C | Neural observation pipeline
+
+**Status**: COMPLETE (verified 2026-11-11)
+
+- [x] Process a saved PyBullet camera sequence through the official pretrained Flyvis checkpoint in its separate environment.
+- [x] Export versioned activity with the original camera ticks, timestamps, conversion metadata, upstream node labels, and model provenance.
+- [x] Attach the neural archive to a saved experiment by relative path and SHA-256, with loading verified in the physics environment.
+- [x] Verify full-hover replay, distinct responses to the three rendered fixtures, and failure handling for corrupt input, incompatible timing, and missing weights.
+- [x] Preserve the pre-003C default flight telemetry and pass 56 physics-environment tests plus 6 Flyvis-environment tests.
+
+Reproduction commands and the scope of the validation are in the
+[Milestone 003C guide](../../../docs/milestone-003c.md).
+
+## Original experiment infrastructure task summary
 
 **Total Estimated Time**: ~13 hours  
 **Tasks Completed**: 1 / 13  
