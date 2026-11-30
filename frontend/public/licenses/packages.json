@@ -1,0 +1,537 @@
+[
+  {
+    "package": "@babel/runtime",
+    "version": "7.29.16",
+    "license": "MIT"
+  },
+  {
+    "package": "@dimforge/rapier3d-compat",
+    "version": "0.12.0",
+    "license": "Apache-2.0"
+  },
+  {
+    "package": "@fontsource/ibm-plex-mono",
+    "version": "5.3.0",
+    "license": "OFL-1.1"
+  },
+  {
+    "package": "@fontsource/instrument-sans",
+    "version": "5.3.0",
+    "license": "OFL-1.1"
+  },
+  {
+    "package": "@mediapipe/tasks-vision",
+    "version": "0.10.17",
+    "license": "Apache-2.0"
+  },
+  {
+    "package": "@monogrid/gainmap-js",
+    "version": "3.7.3",
+    "license": "MIT"
+  },
+  {
+    "package": "@react-three/drei",
+    "version": "10.7.9",
+    "license": "MIT"
+  },
+  {
+    "package": "@react-three/fiber",
+    "version": "9.8.2",
+    "license": "MIT"
+  },
+  {
+    "package": "@reduxjs/toolkit",
+    "version": "2.15.0",
+    "license": "MIT"
+  },
+  {
+    "package": "@standard-schema/spec",
+    "version": "1.1.0",
+    "license": "MIT"
+  },
+  {
+    "package": "@standard-schema/utils",
+    "version": "0.3.0",
+    "license": "MIT"
+  },
+  {
+    "package": "@tweenjs/tween.js",
+    "version": "23.1.3",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/d3-array",
+    "version": "3.2.2",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/d3-color",
+    "version": "3.1.3",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/d3-ease",
+    "version": "3.0.2",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/d3-interpolate",
+    "version": "3.0.4",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/d3-path",
+    "version": "3.1.1",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/d3-scale",
+    "version": "4.0.9",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/d3-shape",
+    "version": "3.2.0",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/d3-time",
+    "version": "3.0.4",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/d3-timer",
+    "version": "3.0.2",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/draco3d",
+    "version": "1.4.10",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/offscreencanvas",
+    "version": "2019.7.3",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/react",
+    "version": "19.3.3",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/react-reconciler",
+    "version": "0.28.9",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/stats.js",
+    "version": "0.17.4",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/three",
+    "version": "0.187.0",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/use-sync-external-store",
+    "version": "0.0.6",
+    "license": "MIT"
+  },
+  {
+    "package": "@types/webxr",
+    "version": "0.5.24",
+    "license": "MIT"
+  },
+  {
+    "package": "@use-gesture/core",
+    "version": "10.3.1",
+    "license": "MIT"
+  },
+  {
+    "package": "@use-gesture/react",
+    "version": "10.3.1",
+    "license": "MIT"
+  },
+  {
+    "package": "base64-js",
+    "version": "1.5.1",
+    "license": "MIT"
+  },
+  {
+    "package": "bidi-js",
+    "version": "1.1.0",
+    "license": "MIT"
+  },
+  {
+    "package": "buffer",
+    "version": "6.0.3",
+    "license": "MIT"
+  },
+  {
+    "package": "camera-controls",
+    "version": "3.1.2",
+    "license": "MIT"
+  },
+  {
+    "package": "cross-env",
+    "version": "7.0.3",
+    "license": "MIT"
+  },
+  {
+    "package": "cross-spawn",
+    "version": "7.1.2",
+    "license": "MIT"
+  },
+  {
+    "package": "csstype",
+    "version": "3.2.4",
+    "license": "MIT"
+  },
+  {
+    "package": "d3-array",
+    "version": "3.2.5",
+    "license": "ISC"
+  },
+  {
+    "package": "d3-color",
+    "version": "3.1.1",
+    "license": "ISC"
+  },
+  {
+    "package": "d3-ease",
+    "version": "3.0.2",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "package": "d3-format",
+    "version": "3.1.3",
+    "license": "ISC"
+  },
+  {
+    "package": "d3-interpolate",
+    "version": "3.0.2",
+    "license": "ISC"
+  },
+  {
+    "package": "d3-path",
+    "version": "3.1.1",
+    "license": "ISC"
+  },
+  {
+    "package": "d3-scale",
+    "version": "4.0.3",
+    "license": "ISC"
+  },
+  {
+    "package": "d3-shape",
+    "version": "3.2.1",
+    "license": "ISC"
+  },
+  {
+    "package": "d3-time",
+    "version": "3.1.1",
+    "license": "ISC"
+  },
+  {
+    "package": "d3-time-format",
+    "version": "4.1.1",
+    "license": "ISC"
+  },
+  {
+    "package": "d3-timer",
+    "version": "3.0.2",
+    "license": "ISC"
+  },
+  {
+    "package": "decimal.js-light",
+    "version": "2.5.1",
+    "license": "MIT"
+  },
+  {
+    "package": "detect-gpu",
+    "version": "5.0.70",
+    "license": "MIT"
+  },
+  {
+    "package": "draco3d",
+    "version": "1.5.9",
+    "license": "Apache-2.0"
+  },
+  {
+    "package": "es-toolkit",
+    "version": "1.53.2",
+    "license": "MIT"
+  },
+  {
+    "package": "eventemitter3",
+    "version": "5.0.4",
+    "license": "MIT"
+  },
+  {
+    "package": "fflate",
+    "version": "0.8.3",
+    "license": "MIT"
+  },
+  {
+    "package": "glsl-noise",
+    "version": "0.0.0",
+    "license": "MIT"
+  },
+  {
+    "package": "hls.js",
+    "version": "1.7.4",
+    "license": "Apache-2.0"
+  },
+  {
+    "package": "ieee754",
+    "version": "1.2.1",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "package": "immediate",
+    "version": "3.0.6",
+    "license": "MIT"
+  },
+  {
+    "package": "immer",
+    "version": "11.2.13",
+    "license": "MIT"
+  },
+  {
+    "package": "internmap",
+    "version": "2.0.3",
+    "license": "ISC"
+  },
+  {
+    "package": "is-promise",
+    "version": "2.2.2",
+    "license": "MIT"
+  },
+  {
+    "package": "isexe",
+    "version": "2.0.0",
+    "license": "ISC"
+  },
+  {
+    "package": "its-fine",
+    "version": "2.1.1",
+    "license": "MIT"
+  },
+  {
+    "package": "lie",
+    "version": "3.3.0",
+    "license": "MIT"
+  },
+  {
+    "package": "lucide-react",
+    "version": "1.84.0",
+    "license": "ISC"
+  },
+  {
+    "package": "maath",
+    "version": "0.10.8",
+    "license": "MIT"
+  },
+  {
+    "package": "meshline",
+    "version": "3.3.1",
+    "license": "MIT"
+  },
+  {
+    "package": "meshoptimizer",
+    "version": "1.1.1",
+    "license": "MIT"
+  },
+  {
+    "package": "path-key",
+    "version": "3.1.1",
+    "license": "MIT"
+  },
+  {
+    "package": "potpack",
+    "version": "1.0.2",
+    "license": "ISC"
+  },
+  {
+    "package": "promise-worker-transferable",
+    "version": "1.0.4",
+    "license": "Apache-2.0"
+  },
+  {
+    "package": "react",
+    "version": "19.3.1",
+    "license": "MIT"
+  },
+  {
+    "package": "react-dom",
+    "version": "19.3.1",
+    "license": "MIT"
+  },
+  {
+    "package": "react-is",
+    "version": "19.3.1",
+    "license": "MIT"
+  },
+  {
+    "package": "react-redux",
+    "version": "9.3.1",
+    "license": "MIT"
+  },
+  {
+    "package": "react-use-measure",
+    "version": "2.1.7",
+    "license": "MIT"
+  },
+  {
+    "package": "recharts",
+    "version": "3.11.2",
+    "license": "MIT"
+  },
+  {
+    "package": "redux",
+    "version": "5.0.1",
+    "license": "MIT"
+  },
+  {
+    "package": "redux-thunk",
+    "version": "3.1.0",
+    "license": "MIT"
+  },
+  {
+    "package": "require-from-string",
+    "version": "2.0.2",
+    "license": "MIT"
+  },
+  {
+    "package": "reselect",
+    "version": "5.2.0",
+    "license": "MIT"
+  },
+  {
+    "package": "scheduler",
+    "version": "0.28.0",
+    "license": "MIT"
+  },
+  {
+    "package": "shebang-command",
+    "version": "2.0.0",
+    "license": "MIT"
+  },
+  {
+    "package": "shebang-regex",
+    "version": "3.0.0",
+    "license": "MIT"
+  },
+  {
+    "package": "stats-gl",
+    "version": "2.4.2",
+    "license": "MIT"
+  },
+  {
+    "package": "three",
+    "version": "0.170.0",
+    "license": "MIT"
+  },
+  {
+    "package": "stats.js",
+    "version": "0.17.0",
+    "license": "MIT"
+  },
+  {
+    "package": "suspend-react",
+    "version": "0.1.3",
+    "license": "MIT"
+  },
+  {
+    "package": "three",
+    "version": "0.187.0",
+    "license": "MIT"
+  },
+  {
+    "package": "three-mesh-bvh",
+    "version": "0.8.3",
+    "license": "MIT"
+  },
+  {
+    "package": "three-stdlib",
+    "version": "2.36.1",
+    "license": "MIT"
+  },
+  {
+    "package": "fflate",
+    "version": "0.6.11",
+    "license": "MIT"
+  },
+  {
+    "package": "tiny-invariant",
+    "version": "1.3.3",
+    "license": "MIT"
+  },
+  {
+    "package": "troika-three-text",
+    "version": "0.52.5",
+    "license": "MIT"
+  },
+  {
+    "package": "troika-three-utils",
+    "version": "0.52.5",
+    "license": "MIT"
+  },
+  {
+    "package": "troika-worker-utils",
+    "version": "0.52.0",
+    "license": "MIT"
+  },
+  {
+    "package": "tunnel-rat",
+    "version": "0.1.2",
+    "license": "MIT"
+  },
+  {
+    "package": "zustand",
+    "version": "4.5.7",
+    "license": "MIT"
+  },
+  {
+    "package": "use-sync-external-store",
+    "version": "1.7.0",
+    "license": "MIT"
+  },
+  {
+    "package": "utility-types",
+    "version": "3.11.0",
+    "license": "MIT"
+  },
+  {
+    "package": "victory-vendor",
+    "version": "38.1.1",
+    "license": "MIT AND ISC AND BSD-3-Clause"
+  },
+  {
+    "package": "webgl-constants",
+    "version": "1.1.1",
+    "license": "See distributed notices"
+  },
+  {
+    "package": "webgl-sdf-generator",
+    "version": "1.1.1",
+    "license": "MIT"
+  },
+  {
+    "package": "which",
+    "version": "2.0.2",
+    "license": "ISC"
+  },
+  {
+    "package": "zod",
+    "version": "4.6.7",
+    "license": "MIT"
+  },
+  {
+    "package": "zustand",
+    "version": "5.1.0",
+    "license": "MIT"
+  }
+]

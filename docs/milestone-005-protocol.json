@@ -1,0 +1,46 @@
+{
+  "schema": "chimera.neural-surgery-protocol/1.0",
+  "cell_types": [
+    "T4a",
+    "T4b",
+    "T4c",
+    "T4d"
+  ],
+  "intervention": "clamp internal activity to 0 after each selected Euler update",
+  "value": 0,
+  "fixture_window_s": [
+    0.15,
+    0.5
+  ],
+  "camera_window_s": [
+    5,
+    8
+  ],
+  "conditions": [
+    "intact",
+    "sham",
+    "intervened",
+    "intact_restored",
+    "intervened_repeat"
+  ],
+  "adaptation": {
+    "gray_s": 1,
+    "luminance": 0.5,
+    "intervened": false
+  },
+  "comparisons": [
+    "directly forced cells",
+    "non-forced targets of nonzero one-hop edges",
+    "other non-forced cells"
+  ],
+  "mechanism_gate": [
+    "internal clamp error equals zero",
+    "sham equals intact exactly",
+    "restored intact equals intact exactly",
+    "repeated intervention equals intervention exactly",
+    "unchanged weights and cleared hooks",
+    "valid finite timestamp-aligned artifacts"
+  ],
+  "downstream_gate": "Report measured effects including nulls. No required positive effect or perception improvement.",
+  "population_selection": "T4a-d selected before experiment results. Also test T5 population configurability."
+}
