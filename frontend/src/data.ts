@@ -219,17 +219,58 @@ const manifestSchema = z.object({
   schema: z.literal("chimera.lab-export/1.0"),
   files: z.record(
     z.string(),
-    z.object({ sha256: z.string().length(64), bytes: z.number() }),
+    z.object({
+      sha256: z.string().regex(/^[a-f0-9]{64}$/),
+      bytes: z.number().int().nonnegative(),
+    }),
   ),
   sources: z.record(
     z.string(),
-    z.object({ sha256: z.string().length(64), bytes: z.number() }),
+    z.object({
+      sha256: z.string().regex(/^[a-f0-9]{64}$/),
+      bytes: z.number().int().nonnegative(),
+    }),
   ),
   exporter_sha256: z.string(),
 });
 export type Manifest = z.infer<typeof manifestSchema>;
 const BASE = import.meta.env.BASE_URL + "data/";
 const cache = new Map<string, Promise<ArrayBuffer>>();
+
+export interface AssetOptions {
+  fresh?: boolean;
+  signal?: AbortSignal;
+}
+export class AssetVerificationError extends Error {
+  constructor(
+    public kind: "missing" | "fetch" | "checksum" | "unregistered",
+    message: string,
+  ) {
+    super(message);
+    this.name = "AssetVerificationError";
+  }
+}
+export async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(hash), (value) =>
+    value.toString(16).padStart(2, "0"),
+  ).join("");
+}
+export async function loadManifestDocument(options: AssetOptions = {}) {
+  const response = await fetch(BASE + "manifest.json", {
+    cache: options.fresh ? "no-store" : "default",
+    signal: options.signal,
+  });
+  if (!response.ok)
+    throw new Error(
+      "Dataset manifest unavailable (HTTP " + response.status + ")",
+    );
+  const bytes = await response.arrayBuffer();
+  const manifest = manifestSchema.parse(
+    JSON.parse(new TextDecoder().decode(bytes)),
+  );
+  return { manifest, sha256: await sha256Hex(bytes) };
+}
 
 export function sampleAt(times: number[], time: number): number {
   let low = 0,
@@ -277,26 +318,61 @@ export function validateRecording(value: unknown): Recording {
 export async function verifiedAsset(
   path: string,
   manifest: Manifest,
+  options: AssetOptions = {},
 ): Promise<ArrayBuffer> {
   if (!manifest.files[path])
-    throw new Error("Unregistered dataset asset: " + path);
-  const cacheKey = path + ":" + manifest.files[path].sha256;
+    throw new AssetVerificationError(
+      "unregistered",
+      "Unregistered dataset asset: " + path,
+    );
+  const cacheKey =
+    path + ":" + manifest.files[path].sha256 + ":" + manifest.files[path].bytes;
+  const retrieve = async () => {
+    let response: Response;
+    try {
+      response = await fetch(
+        BASE + path,
+        options.fresh || options.signal
+          ? {
+              cache: options.fresh ? "no-store" : "default",
+              signal: options.signal,
+            }
+          : undefined,
+      );
+    } catch (error) {
+      if (options.signal?.aborted) throw error;
+      throw new AssetVerificationError(
+        "fetch",
+        "Could not retrieve " + path + ": " + String(error),
+      );
+    }
+    if (!response.ok)
+      throw new AssetVerificationError(
+        response.status === 404 || response.status === 410
+          ? "missing"
+          : "fetch",
+        "Dataset asset unavailable: " +
+          path +
+          " (HTTP " +
+          response.status +
+          ")",
+      );
+    const bytes = await response.arrayBuffer();
+    const hex = await sha256Hex(bytes);
+    if (
+      hex !== manifest.files[path].sha256 ||
+      bytes.byteLength !== manifest.files[path].bytes
+    )
+      throw new AssetVerificationError(
+        "checksum",
+        "Dataset checksum mismatch: " + path,
+      );
+    return bytes;
+  };
+  // Explicit checks never reuse replay's in-memory promises or HTTP cache.
+  if (options.fresh || options.signal) return retrieve();
   if (!cache.has(cacheKey)) {
-    const promise = (async () => {
-      const response = await fetch(BASE + path);
-      if (!response.ok) throw new Error("Dataset asset unavailable: " + path);
-      const bytes = await response.arrayBuffer();
-      const hash = await crypto.subtle.digest("SHA-256", bytes);
-      const hex = Array.from(new Uint8Array(hash), (value) =>
-        value.toString(16).padStart(2, "0"),
-      ).join("");
-      if (
-        hex !== manifest.files[path].sha256 ||
-        bytes.byteLength !== manifest.files[path].bytes
-      )
-        throw new Error("Dataset checksum mismatch: " + path);
-      return bytes;
-    })();
+    const promise = retrieve();
     cache.set(cacheKey, promise);
     promise.catch(() => cache.delete(cacheKey));
   }
@@ -306,9 +382,7 @@ export async function loadIndex(): Promise<{
   index: LabIndex;
   manifest: Manifest;
 }> {
-  const response = await fetch(BASE + "manifest.json");
-  if (!response.ok) throw new Error("Dataset manifest unavailable");
-  const manifest = manifestSchema.parse(await response.json());
+  const { manifest } = await loadManifestDocument();
   const bytes = await verifiedAsset("index.json", manifest);
   const index = indexSchema.parse(JSON.parse(new TextDecoder().decode(bytes)));
   if (!index.recordings.some((record) => record.id === index.default_recording))
