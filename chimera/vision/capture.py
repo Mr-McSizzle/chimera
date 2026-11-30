@@ -45,7 +45,7 @@ class CameraConfig:
 class CameraRecorder:
     """Record RGB8 frames at positive integer multiples of the camera stride."""
 
-    def __init__(self, config: CameraConfig, physics_hz: int) -> None:
+    def __init__(self, config: CameraConfig, physics_hz: int, *, record_depth: bool = False) -> None:
         """Initialize calibration without stepping physics or opening a client."""
         self.config = config
         self.physics_hz = physics_hz
@@ -56,6 +56,7 @@ class CameraRecorder:
         self._frames: list[np.ndarray] = []
         self._positions: list[np.ndarray] = []
         self._orientations: list[tuple[float, ...]] = []
+        self._depth: list[np.ndarray] | None = [] if record_depth else None
         self.render_wall_s = 0.0
 
     def is_due(self, tick: int) -> bool:
@@ -71,7 +72,7 @@ class CameraRecorder:
         rotation = np.array(bullet.getMatrixFromQuaternion(orientation_xyzw)).reshape(3, 3)
         view = bullet.computeViewMatrix(xyz, xyz + rotation[:, 0], rotation[:, 2])
         start = perf_counter()
-        width, height, rgba, _, _ = bullet.getCameraImage(
+        width, height, rgba, depth, _ = bullet.getCameraImage(
             width=self.config.width,
             height=self.config.height,
             viewMatrix=view,
@@ -88,6 +89,14 @@ class CameraRecorder:
         self._frames.append(np.asarray(rgba, dtype=np.uint8).reshape(height, width, 4)[..., :3].copy())
         self._positions.append(xyz.copy())
         self._orientations.append(orientation_xyzw)
+        if self._depth is not None:
+            self._depth.append(np.asarray(depth, dtype=np.float32).reshape(height, width).copy())
+
+    def depth_buffer(self) -> np.ndarray:
+        """Return the optional native perspective depth buffer in RGB frame order."""
+        if not self._depth:
+            raise ValueError("No depth frames were recorded")
+        return np.stack(self._depth)
 
     def sequence(self, provenance: dict[str, Any]) -> CameraSequence:
         """Package the captured frames and renderer provenance for offline consumers."""

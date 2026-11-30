@@ -233,3 +233,34 @@ As a developer, I want to add new experiment scenarios, so I can test novel flig
 **Last Updated**: 2026-11-10  
 **Owner**: Kiro Agent (Experiment Infrastructure)  
 **Reviewers**: Codex (Physics), Research Team
+
+## Milestone 005 additive requirements
+
+The neural intervention analysis consumes recorded camera and experiment
+artifacts through the existing experiment infrastructure.
+
+- Apply a versioned intervention to documented cell populations inside recurrent Flyvis computation.
+- Record intact, sham, intervened, restored-intact and repeated-intervention conditions with identical visual inputs and intact gray adaptation.
+- Preserve source clocks, source and weight checksums, selected node identities and actual implementation evidence.
+- Distinguish directly forced activity from changes in non-forced modeled graph neighbors.
+- Link an analysis sidecar through a new copy of the original experiment report and preserve historical artifacts.
+- Export compact time-aligned summaries and a non-actuating recorded body-state probe for future laboratory interfaces.
+- Test genuine pretrained inference, restoration, reproducibility and failure handling.
+
+The completed scope and measured limitations are in
+[Milestone 005](../../../docs/milestone-005.md). Earlier failed detection
+gates remain part of the experimental record.
+
+## Milestone 006 additive requirements
+
+The local laboratory presents the existing experiment records and computational
+intervention findings through a static React interface.
+
+- Replay actual body states, camera observations and neural summaries on one simulation-time cursor.
+- Label precomputed intervention conditions REPLAY and expose their measured controls and provenance.
+- Retain failed 004A, 004A-R and 004B perception findings alongside successful reference experiments.
+- Export compact versioned assets linked by SHA-256 to the original recordings.
+- Expose the recorded non-actuating body/neural observation contract.
+- Validate raw-array agreement, production compilation, a clean installation and browser interactions.
+
+The local completion evidence is in [Milestone 006](../../../docs/milestone-006.md).

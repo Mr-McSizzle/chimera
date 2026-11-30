@@ -1,0 +1,9 @@
+{
+  "surgery": "runs/reproduction/surgery",
+  "safety": "runs/reproduction/safety",
+  "hover_report": "runs/reproduction/hover/flight.json",
+  "hover_camera": "runs/reproduction/hover/camera.npz",
+  "hover_neural": "runs/reproduction/hover/activity.npz",
+  "readout_evaluation": "runs/reproduction/readout/evaluation.json",
+  "recovery_evaluation": "runs/reproduction/recovery/evaluation.json"
+}

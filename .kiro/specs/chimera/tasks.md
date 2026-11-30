@@ -337,6 +337,76 @@
 Reproduction commands and the scope of the validation are in the
 [Milestone 003C guide](../../../docs/milestone-003c.md).
 
+## Milestone 004A | Neural readout discovery and validation
+
+**Status**: EVALUATION COMPLETE (verified 2026-11-11)
+
+- [x] Render 24 calibration and 48 held-out trials with matched visual controls and an independent group split.
+- [x] Evaluate four pretrained Flyvis activity features against image change and image expansion baselines.
+- [x] Export versioned, timestamp-aligned readouts linked to their 003C observations, including a saved hover.
+- [x] Verify exact neural and readout replay and pass 60 physics-environment tests plus 7 Flyvis-environment tests.
+- [ ] Establish a neural detector that meets the held-out gate. The selected T5 readout detected 0 of 8 looming trials. The image expansion baseline detected 8 of 8 with 0 of 40 false positives in this scene family.
+
+Methods, limitations, and reproduction commands are in the
+[Milestone 004A guide](../../../docs/milestone-004a.md).
+
+## Milestone 004A-R | Neural readout failure investigation
+
+**Status**: EVALUATION COMPLETE. The held-out detection gates failed.
+
+- [x] Preserve the 004A result for pooled T5 change of 0/8 detections and 0/40 false positives.
+- [x] Record 004A-R held-out results for the Flyvis outward-moment detector (3/8 detections, 7/48 false positives) and image expansion (8/8 detections, 10/48 false positives).
+- [x] Preserve the protocol discrepancy documented in the [004A-R guide](../../../docs/milestone-004a-r.md). The protocol groups polarity with seeded draws, while the implementation uses fixed group indices to balance polarity.
+
+## Milestone 004B | Simulation obstacle safety baseline
+
+**Status**: VALIDATION COMPLETE. The simulator reference passed. Camera perception failed the held-out gate.
+
+- [x] Run seeded obstacle and negative-control scenarios through the existing runner and PID stabilization.
+- [x] Validate the privileged geometry oracle on eight held-out flights and record a real simulated collision in the unshielded control.
+- [x] Freeze depth-camera calibration before scoring held-out trials. Record 3/3 detections and a 20% false-alarm rate against the 10% limit.
+- [x] Attach synchronized offline Flyvis observations to selected trials and verify exact replay.
+- [x] Preserve 71 prior tests and pass four additional obstacle safety tests.
+- [ ] Validate camera perception against the held-out false-alarm limit.
+
+See the [Milestone 004B guide](../../../docs/milestone-004b.md) for the commands, metrics, and limitations.
+
+## Milestone 005 | Recurrent neural surgery
+
+**Status**: COMPLETE. Computational intervention gate passed on 2026-11-29.
+
+- [x] Inspect installed Flyvis 1.2.0 state hooks, dynamics, connectome and parameter interfaces.
+- [x] Apply a timed internal T4a-d activity clamp after integration updates and before outgoing state gathering.
+- [x] Run intact, sham, intervened, restored-intact and repeated-intervention conditions on three real PyBullet fixtures and a 990-frame drone recording.
+- [x] Verify exact sham, restoration and repeated-intervention activity, unchanged parameters and cleared hooks.
+- [x] Distinguish forced nodes from non-forced nodes connected by nonzero outgoing edges and record measured paired effects.
+- [x] Preserve original reports and link new surgical sidecars through report copies.
+- [x] Export compact time-aligned neural summaries, recorded camera tiles, plots and a non-actuating body-state probe.
+- [x] Preserve 75 earlier tests and pass 14 new tests, for 89 total across the isolated environments.
+- [x] Preserve the failed 004A, 004A-R and 004B perception findings and their research artifacts.
+
+Methods, exact commands, results and limitations are in the
+[Milestone 005 guide](../../../docs/milestone-005.md).
+
+## Milestone 006 | Interactive embodiment laboratory
+
+**Status**: COMPLETE. Local laboratory gate verified with real recorded data.
+
+- [x] Preserve uncommitted source and all Git references in an external verified checkpoint.
+- [x] Confirm the six Kiro specification/steering files remain tracked.
+- [x] Export seven authentic recordings and failed research findings with source and asset hashes.
+- [x] Replay measured body poses and collision geometry in React Three Fiber.
+- [x] Synchronize sensory images, native neural traces and measured retinotopic fields using simulation timestamps.
+- [x] Expose five genuine 005 conditions, fixed validated T4 clamp configurations and T4/T5 observation selection as REPLAY.
+- [x] Display forced/non-forced effects, sham/restoration results, original provenance and the non-actuating body-state probe.
+- [x] Validate clean installation and the production build locally.
+- [x] Preserve 89 previous tests and pass eight export tests, 11 frontend tests and seven Chromium tests.
+- [x] Record actual screenshots and local browser measurements.
+- [ ] Public deployment and hackathon submission remain Milestone 007 work.
+
+Reproduction commands, measured results and remaining limitations are in the
+[Milestone 006 guide](../../../docs/milestone-006.md).
+
 ## Original experiment infrastructure task summary
 
 **Total Estimated Time**: ~13 hours  
@@ -373,3 +443,24 @@ Reproduction commands and the scope of the validation are in the
 **Last Updated**: 2026-11-10  
 **Next Review**: After Task 10 completion  
 **Blockers**: None
+
+
+## Milestone 007 — Local release preparation
+
+This additive status preserves the original Kiro task history above.
+
+- [x] Preserve the source working tree, public dataset and Git history in an external checkpoint.
+- [x] Audit public repository state, official submission rules, licenses and publication prerequisites.
+- [x] Improve production chunking while preserving scientific interactions.
+- [x] Add portable metadata normalization, source-layout configuration and prebuild asset verification.
+- [x] Configure static hosting, security headers and cache rules.
+- [x] Provide reviewed source/site archive tooling without automatic publication.
+- [x] Prepare scientific overview, reproduction instructions, contribution evidence and submission materials.
+- [ ] Owner reviews final verification results and source candidates.
+- [ ] Owner commits and publishes the actual implementation in the public repository.
+- [ ] Owner deploys and verifies the actual public application URL.
+- [ ] Owner records and publishes the public demo, then submits Devpost.
+
+Local verification and remaining external actions are recorded in
+[Milestone 007](../../../docs/milestone-007.md). Local preparation does not
+establish completion of the public release and submission gate.

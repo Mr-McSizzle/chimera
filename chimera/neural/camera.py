@@ -11,12 +11,16 @@ import sys
 from importlib.metadata import version
 from pathlib import Path
 from time import perf_counter
+from typing import TYPE_CHECKING
 from zipfile import BadZipFile
 from zlib import error as DecompressionError
 
 from chimera.backend.experiments.artifacts import attach_neural_observation, validate_camera_run
 from chimera.neural.observation import SCHEMA, NeuralObservation
 from chimera.vision.observation import FLYVIS_CONVERSION, CameraSequence
+
+if TYPE_CHECKING:
+    from chimera.neural.inference import FlyvisInference
 
 
 def process_camera(
@@ -25,8 +29,11 @@ def process_camera(
     *,
     data_dir: Path | None = None,
     experiment: Path | None = None,
+    model: FlyvisInference | None = None,
 ) -> NeuralObservation:
-    """Process one complete sequence and optionally attach it to a saved run."""
+    """Process a sequence with a fresh or reused model, with an optional report link."""
+    if model is not None and data_dir is not None:
+        raise ValueError("Supply either a loaded Flyvis model or a weights directory")
     inputs = {camera.resolve()}
     if experiment is not None:
         inputs.add(experiment.resolve())
@@ -54,8 +61,10 @@ def process_camera(
 
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
-    model = FlyvisInference(DEFAULT_DATA_DIR if data_dir is None else data_dir)
-    model_load_s = perf_counter() - start
+    reused_model = model is not None
+    if model is None:
+        model = FlyvisInference(DEFAULT_DATA_DIR if data_dir is None else data_dir)
+    model_load_s = 0.0 if reused_model else perf_counter() - start
 
     start = perf_counter()
     luminance = sequence.to_flyvis_luminance(model.input_uv)
@@ -82,6 +91,7 @@ def process_camera(
             "processing": {
                 "camera_load_wall_s": camera_load_s,
                 "model_load_wall_s": model_load_s,
+                "model_reused": reused_model,
                 "image_conversion_wall_s": conversion_s,
                 "process_peak_rss_bytes_before_export": peak_rss_bytes,
                 "gray_adaptation_s": 1.0,

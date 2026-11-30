@@ -68,3 +68,71 @@ Milestone 003B renders with PyBullet's bundled TinyRenderer through
 `getCameraImage`. Its planar hex sampling follows the coordinate convention
 in [Flyvis 1.2.0](https://github.com/TuragaLab/flyvis/blob/v1.2.0/flyvis/utils/hex_utils.py).
 The fixture geometry and observation archive are CHIMERA's implementation.
+
+## Milestone 005 interventions and contributions
+
+The intervention adapter calls Flyvis 1.2.0's `Network.register_state_hook`,
+`steady_state`, `simulate`, and `clear_state_hooks` interfaces. Graph inspection
+uses the pinned connectome and derived parameter interface. The existing
+Flyvis MIT attribution, paper citation and official weight provenance above
+apply. CHIMERA's adapter and analysis code are original implementations.
+Plots and image exports use matplotlib and Pillow from the existing isolated
+environment under their distributed license terms. No upstream weights or
+research archives are added to source control.
+
+Kiro authored the original experiment scaffolding, specifications, steering
+documents and mock tests described in `IMPLEMENTATION_REPORT.md`. Codex
+implemented the physics integrations, neural pipelines and Milestone 005
+intervention, comparison and export additions. The Kiro documents and
+implementation history remain available in the repository.
+
+## Milestone 006 laboratory
+
+The browser laboratory uses React and React DOM, Three.js, React Three Fiber,
+Drei, Recharts, Zod and Vite under their distributed MIT terms. Lucide icons
+use the distributed ISC terms. Instrument Sans and IBM Plex Mono font packages
+include their SIL Open Font License notices. Test tooling includes Vitest,
+Testing Library and Playwright under their distributed license terms.
+
+Exact versions are pinned in `frontend/package-lock.json`. Runtime dependency
+license metadata and 102 distributed notice files for 107 installed runtime
+packages are collected in `frontend/public/licenses/packages.json` and
+`frontend/public/licenses/third-party-notices.txt`. Preserve those notices
+when redistributing the production build.
+
+The laboratory export contains genuine CHIMERA recorded observations and
+computed summaries with original source hashes. The CF2X rendering is an original
+schematic mesh driven by recorded poses. Neural fields use upstream retinotopic
+coordinates and node identifiers. Codex implemented the exporter and laboratory.
+Kiro's original experiment infrastructure and tracked specifications remain the
+foundation for the recorded research and are retained in the repository.
+
+
+## Milestone 007 release audit
+
+The static site retains the distributed browser dependency and font notices
+under `frontend/public/licenses/`. Flyvis 1.2.0's official software MIT
+notice is included there as `flyvis-MIT.txt`, together with the original
+CHIMERA observation license. The official Flyvis source notice is at
+https://github.com/TuragaLab/flyvis/blob/v1.2.0/license.
+
+The official pretrained archive inspected for this release contains model
+files but no separate license/readme/terms document. The software metadata
+and source state MIT; this release makes no additional claim about a
+standalone weight-redistribution grant. Obtain pretrained files through the
+official downloader and retain upstream attribution. Model weights, full
+activity matrices and the download archive are excluded from both release
+packages. Any future redistribution of weight files should first establish
+applicable upstream terms explicitly.
+
+The included browser imagery is rendered by CHIMERA's PyBullet scenes.
+Its trajectories and activity summaries are CHIMERA-generated observations
+of identified upstream physics and neural software. There are no stock
+photographs, third-party video clips or borrowed drone model meshes in the
+laboratory. The project MIT notice applies to original CHIMERA source and
+original observations and does not replace upstream notices.
+
+Codex implemented Milestone 007 production hardening, privacy-preserving
+public metadata, release packaging and submission documentation. Kiro's
+original specifications, steering and experiment implementation are retained.
+See `docs/kiro-contributions.md` for the evidence and attribution boundaries.

@@ -308,11 +308,39 @@ def _evaluate_flight(
     return metrics
 
 
+class ObstacleSafetyScenario(Scenario):
+    """Straight approach, hold and landing for the bounded obstacle study."""
+
+    name = "obstacle_safety"
+    start_position = Waypoint(0.0, 0.0, 0.0125)
+
+    @property
+    def phases(self) -> list[Phase]:
+        goal = Waypoint(2.75, 0.0, 0.8)
+        return [
+            Phase("takeoff", Waypoint(0.0, 0.0, 0.8), 2, 4),
+            Phase("approach", goal, 5.5, 6),
+            Phase("obstacle_hold", goal, 0, 1.5),
+            Phase("land", Waypoint(goal.x, goal.y, -0.08), 4, 5),
+        ]
+
+    def evaluate_success(self, telemetry: list[TelemetrySample]) -> dict[str, Any]:
+        """Require a settled landing independently of the intervention location."""
+        final = telemetry[-1]
+        landed = final.ground_contact and math.hypot(*final.velocity_xyz_m_s) <= .05
+        return {
+            "success": landed,
+            "errors": [] if landed else ["Drone did not settle on the ground"],
+            "total_duration_s": final.time_s,
+        }
+
+
 # Scenario registry for lookup by name
 SCENARIO_REGISTRY: dict[str, type[Scenario]] = {
     "milestone_001": Milestone001Scenario,
     "hover_test": HoverTestScenario,
     "square_pattern": SquarePatternScenario,
+    "obstacle_safety": ObstacleSafetyScenario,
 }
 
 

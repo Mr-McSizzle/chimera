@@ -17,7 +17,7 @@ import numpy as np
 from chimera.backend.experiments.config import ExperimentConfig
 from chimera.backend.experiments.controllers import ControllerFactory
 from chimera.backend.experiments.exceptions import ConfigurationError, SimulationError
-from chimera.backend.experiments.scenarios import create_scenario
+from chimera.backend.experiments.scenarios import ObstacleSafetyScenario, create_scenario
 from chimera.backend.experiments.simulation_interface import SimulationInterface
 from chimera.backend.experiments.telemetry import (
     ExperimentResult,
@@ -70,6 +70,9 @@ class ExperimentRunner:
         
         # Load scenario and controller
         self.scenario = create_scenario(config.scenario_name)
+        self.safety = getattr(self.sim, "safety", None)
+        if (self.safety is not None) != isinstance(self.scenario, ObstacleSafetyScenario):
+            raise ConfigurationError("The obstacle safety scenario and safety scene must be used together")
         self.controller = ControllerFactory.create(config.controller_name)
         
         # Telemetry recorder
@@ -117,6 +120,8 @@ class ExperimentRunner:
                     # Compute interpolated target
                     fraction = min(phase_tick / transition_ticks, 1.0) if transition_ticks else 1.0
                     target = previous_goal + fraction * (goal_xyz - previous_goal)
+                    if self.safety is not None:
+                        target = self.safety.target(phase.name, observation, target, (tick - 1) / self.control_hz)
                     
                     # Compute control
                     if motors_off:
@@ -154,6 +159,11 @@ class ExperimentRunner:
             # Evaluate success
             telemetry = self.recorder.get_samples()
             metrics = self.scenario.evaluate_success(telemetry)
+            if self.safety is not None:
+                obstacle_metrics = self.safety.evaluate(telemetry)
+                metrics["obstacle_safety"] = obstacle_metrics
+                metrics["errors"].extend(obstacle_metrics["errors"])
+                metrics["success"] = metrics["success"] and obstacle_metrics["success"]
             success = metrics.get("success", False)
             errors = metrics.get("errors", [])
             

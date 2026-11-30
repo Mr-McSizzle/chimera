@@ -1,0 +1,27 @@
+{
+  "protocol": "chimera.obstacle-safety-study/1.0",
+  "calibration": {
+    "solid": 51011, "shifted": 51013, "solid_dim": 51017,
+    "clear": 51019, "off_lane": 51023, "light_ramp": 51031,
+    "visual_sweep": 51037, "near_decoy": 51043
+  },
+  "held_out": {
+    "solid": 62003, "shifted": 62011, "solid_dim": 62017,
+    "clear": 62039, "off_lane": 62047, "light_ramp": 62053,
+    "visual_sweep": 62057, "near_decoy": 62081
+  },
+  "depth_range_candidates_m": [0.62, 0.74, 0.86],
+  "depth_pixel_support_candidates": [6, 16, 32],
+  "depth_confirmation_frames": 3,
+  "calibration_false_alarm_cap": 1,
+  "perception_gate": {"minimum_detection_rate": 0.75, "maximum_false_alarm_rate": 0.10},
+  "physics_gate": {
+    "minimum_clearance_m": 0.25, "maximum_abs_roll_pitch_rad": 0.35,
+    "maximum_hold_speed_m_s": 0.10, "maximum_oracle_latency_s": 0.40,
+    "required_contacts": 0
+  },
+  "truth_reference_clearance_m": 1.0,
+  "oracle_trigger_clearance_m": 0.82,
+  "oracle_slowdown_s": 0.60,
+  "unshielded_control": {"case": "solid", "seed": 73009}
+}

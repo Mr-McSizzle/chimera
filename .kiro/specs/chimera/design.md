@@ -574,3 +574,42 @@ def close() -> None
 **Last Updated**: 2026-11-10  
 **Owner**: Kiro Agent  
 **Approvals**: Ready to proceed with implementation
+
+## Milestone 005 additive design
+
+Recorded camera archive and experiment report feed an offline analysis in
+`chimera.backend.experiments.surgery_experiment`. The existing verified
+`FlyvisInference` loader supplies the pretrained network to the version-pinned
+`FlyvisSurgery` adapter. Internal state hooks implement a population clamp
+between integration updates. Identical sham plumbing and fresh intact
+adaptation support paired comparisons and restoration tests.
+
+Full observations reuse `NeuralObservation`. `SurgicalExperiment` provides
+a portable versioned manifest and a checksum-linked entry in a new copy of
+the original experiment report. The physics environment can inspect the
+manifest and observations using NumPy. The `RecordedBody` and `NeuralSignals`
+contracts join measured state and neural summaries using the latest past
+state sample, with explicit sample ages and gap rejection.
+
+Compact exports provide recorded camera tiles, aggregate neural traces,
+model provenance and comparison plots. The detailed mechanism, measured
+results and schema contracts are in
+[Milestone 005](../../../docs/milestone-005.md).
+
+## Milestone 006 additive design
+
+`lab_export.py` reads recorded experiment reports, camera archives and the
+005 surgical manifests to create `chimera.lab-export/1.0` assets. Native
+neural population means remain at 60 Hz. Camera tiles and lossless spatial
+samples use documented display rates with original timestamps. Source and
+packaged-content hashes travel in the export manifest.
+
+The React/TypeScript laboratory uses a single replay cursor. React Three Fiber
+receives recorded body poses. Camera and neural components select the latest
+past sample and expose its timestamp. The interface presents immutable recorded
+conditions and loads the real 005 body-state probe. The production build is
+static and can be served independently of model execution.
+
+Kiro's experiment runner and the 005 intervention engine retain their existing
+interfaces. [Milestone 006](../../../docs/milestone-006.md) documents the measured
+integration, preservation checkpoint and validation.

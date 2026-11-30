@@ -1,0 +1,22 @@
+{
+  "protocol": "chimera.spatial-readout-study/1.0",
+  "frozen_before_inference": true,
+  "model_id": "flow/0000/000",
+  "fps": 60,
+  "raster_size": 96,
+  "frames": 84,
+  "onset_frame_index": 36,
+  "baseline_reference_frames": 12,
+  "confirmation_frames": 3,
+  "calibration_seeds": [42011, 42017, 42023, 42029],
+  "held_out_seeds": [49101, 49103, 49109, 49121, 49123, 49139, 49157, 49169],
+  "conditions": ["looming", "translation", "receding", "contrast", "brightness", "background_motion", "stationary"],
+  "edge_probe_angles_degrees": [0, 45, 90, 135, 180, 225, 270, 315],
+  "edge_probe_signed_contrast": [0.25, -0.25],
+  "candidate_order": ["radial_coherence", "outward_moment", "spread_growth"],
+  "selection": "Maximize calibration detections at the minimum threshold permitting at most 10% calibration false positives. Break feature ties by fewer calibration false positives, then candidate order.",
+  "gate": {"min_detection_rate": 0.75, "max_false_positive_rate": 0.10},
+  "replay": "First held-out seed, looming condition",
+  "background": "Fixed seeded low-amplitude sinusoidal texture. Background-motion controls shift the texture behind a stationary disk.",
+  "trajectory": "Alternate 21-26 and 30-36 ramp frames by seed-list index. Sample each group's center, polarity, luminance, radius and scale from its own seed. Use identical pre-onset pixels within each group."
+}
