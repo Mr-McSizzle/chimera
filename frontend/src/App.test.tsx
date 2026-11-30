@@ -3,6 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { webcrypto } from "node:crypto";
 import App, { ControlBar } from "./App";
 import { indexSchema, validateRecording } from "./data";
 const index = indexSchema.parse(
@@ -19,6 +20,7 @@ const record = validateRecording(
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  history.replaceState(null, "", "/");
 });
 describe("laboratory selection", () => {
   it("selects a real recorded experiment", async () => {
@@ -80,5 +82,33 @@ describe("laboratory selection", () => {
     expect(
       screen.getByRole("button", { name: "Retry verified data" }),
     ).toBeInTheDocument();
+  });
+  it("keeps the Inspector accessible when the export index is missing", async () => {
+    vi.stubGlobal("crypto", webcrypto);
+    const manifest = readFileSync(resolve("public/data/manifest.json"));
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockImplementation(async (url: string) =>
+          url.endsWith("manifest.json")
+            ? new Response(new Uint8Array(manifest))
+            : new Response("missing", { status: 404 }),
+        ),
+    );
+    history.replaceState(null, "", "/#integrity");
+    render(<App />);
+    expect(
+      screen.getByRole("heading", { name: "Experiment Integrity" }),
+    ).toBeVisible();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Check portable assets" }),
+    );
+    expect(await screen.findByTestId("integrity-unchecked")).toHaveTextContent(
+      "47",
+    );
+    expect(
+      screen.getByRole("heading", { name: "Experiment Integrity" }),
+    ).toBeVisible();
   });
 });

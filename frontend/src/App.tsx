@@ -27,6 +27,7 @@ import {
 import type { ConditionName, LabIndex, Manifest, Recording } from "./data";
 import ReplayClock, { useReplayClock } from "./ReplayClock";
 import Charts from "./Charts";
+import IntegrityView from "./IntegrityView";
 import { CameraFrame, EmbodimentProbe, SpatialFields } from "./Observations";
 const Scene = lazy(() => import("./Scene"));
 const views = [
@@ -34,9 +35,10 @@ const views = [
   "Neural Surgery",
   "Experiments",
   "Research Findings",
+  "Experiment Integrity",
 ] as const;
 type View = (typeof views)[number];
-const slugs = ["embodiment", "surgery", "experiments", "findings"];
+const slugs = ["embodiment", "surgery", "experiments", "findings", "integrity"];
 function initialView(): View {
   return views[Math.max(0, slugs.indexOf(location.hash.slice(1)))];
 }
@@ -679,7 +681,11 @@ export default function App() {
         </a>
         <div className="header-status">
           <span className="status-dot" />{" "}
-          {record ? "VERIFIED REPLAY DATA" : "LOADING RESEARCH DATA"}{" "}
+          {view === "Experiment Integrity"
+            ? "PORTABLE DATA INTEGRITY"
+            : record
+              ? "VERIFIED REPLAY DATA"
+              : "LOADING RESEARCH DATA"}{" "}
           <span className="divider" />
           <span className="mono">v0.6</span>
         </div>
@@ -698,6 +704,7 @@ export default function App() {
                 <Activity size={15} />,
                 <Layers3 size={15} />,
                 <Microscope size={15} />,
+                <ShieldCheck size={15} />,
               ][index]
             }
             {name}
@@ -712,7 +719,7 @@ export default function App() {
         </a>
       </nav>
       <main>
-        {data && (
+        {data && view !== "Experiment Integrity" && (
           <ControlBar
             index={data.index}
             selected={selected}
@@ -724,7 +731,17 @@ export default function App() {
             record={record}
           />
         )}
-        {error ? (
+        {view === "Experiment Integrity" ? (
+          <IntegrityView
+            recordings={data?.index.recordings}
+            onOpen={(id) => {
+              choose(id);
+              navigate(
+                id.startsWith("surgery") ? "Neural Surgery" : "Embodiment",
+              );
+            }}
+          />
+        ) : error ? (
           <section className="panel error-state" role="alert">
             <TriangleAlert />
             <h1>Recording unavailable</h1>
@@ -1004,7 +1021,9 @@ export default function App() {
           </>
         )}
       </main>
-      {record && <ReplayClock clock={clock} record={record} />}
+      {record && view !== "Experiment Integrity" && (
+        <ReplayClock clock={clock} record={record} />
+      )}
     </div>
   );
 }
