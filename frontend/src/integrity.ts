@@ -198,6 +198,7 @@ export async function scanIntegrity(
             timedOut ||
             (typed?.kind === "fetch" &&
               (typed.httpStatus === undefined ||
+                (typed.httpStatus >= 200 && typed.httpStatus < 300) ||
                 typed.httpStatus === 408 ||
                 typed.httpStatus === 429 ||
                 typed.httpStatus >= 500));

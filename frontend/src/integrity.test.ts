@@ -169,6 +169,30 @@ describe("fresh browser integrity contract", () => {
     expect(report.entries[0].status).toBe("UNCHECKED");
     expect(report.finished_at).toBeUndefined();
   });
+  it("retries a rejected response body after HTTP 200, without treating corrupt complete bodies as transport errors", async () => {
+    const broken = new Response(bytes);
+    vi.spyOn(broken, "arrayBuffer").mockRejectedValue(
+      new TypeError("controlled body reset"),
+    );
+    const fetcher = setup(
+      vi
+        .fn()
+        .mockResolvedValueOnce(broken)
+        .mockImplementation(async () => response()),
+    );
+    const manifest = fixture();
+    const report = await scanIntegrity(
+      manifest,
+      createIntegrityReport(manifest, "hash"),
+      { retryDelayMs: 0 },
+    );
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(
+      report.entries[0].attempts?.map((attempt) => attempt.outcome),
+    ).toEqual(["transport", "verified"]);
+    expect(report.entries[0].status).toBe("VERIFIED");
+    expect(report.entries[0].attempts?.[1].sha256).toBe(ref.sha256);
+  });
   it("ends the retrieval deadline before CPU hashing without skipping SHA-256", async () => {
     const fetcher = setup(),
       original = webcrypto.subtle.digest.bind(webcrypto.subtle);
