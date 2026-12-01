@@ -125,8 +125,9 @@ export default function IntegrityView({
         </div>
         <p>
           Each check retrieves fresh portable files and computes SHA-256 with
-          Web Crypto, with at most two files in flight. Original research
-          archives are never requested.
+          Web Crypto, with at most two files in flight. Size-aware retrieval
+          deadlines and at most two retries handle transient transport failures.
+          Original research archives are never requested.
         </p>
         <p className="integrity-limit">
           Matching hashes establish consistency with the supplied manifest, not
@@ -280,6 +281,18 @@ export default function IntegrityView({
                           {entry.status}
                         </span>
                         <small>{entry.reason}</small>
+                        {entry.attempts && (
+                          <small>
+                            {entry.attempts.length} attempt(s) ·{" "}
+                            {Math.round(
+                              entry.attempts.reduce(
+                                (sum, attempt) => sum + attempt.duration_ms,
+                                0,
+                              ),
+                            )}{" "}
+                            ms retrieval/check time
+                          </small>
+                        )}
                         {entry.checked_at && (
                           <small>Checked: {entry.checked_at}</small>
                         )}

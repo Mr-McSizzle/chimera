@@ -17,6 +17,23 @@ export interface IntegrityEntry {
   expected_sha256: string;
   expected_bytes: number;
   checked_at?: string;
+  attempts?: IntegrityAttempt[];
+}
+export interface IntegrityAttempt {
+  duration_ms: number;
+  deadline_ms: number;
+  outcome:
+    | "verified"
+    | "timeout"
+    | "transport"
+    | "missing"
+    | "checksum"
+    | "invalid"
+    | "canceled";
+  http_status?: number;
+  retrieval_ms?: number;
+  bytes?: number;
+  sha256?: string;
 }
 export interface BrowserIntegrityReport {
   schema: "chimera.browser-integrity/1.0";
@@ -69,6 +86,24 @@ function safeAssetPath(path: string): boolean {
       .every((part) => part !== ".." && part !== "." && part !== "")
   );
 }
+export function retrievalDeadlineMs(bytes: number): number {
+  return Math.min(120000, 20000 + Math.ceil(bytes / 65536) * 1000);
+}
+function retryDelay(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    if (signal?.aborted) {
+      resolve();
+      return;
+    }
+    const finish = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", finish);
+      resolve();
+    };
+    const timer = setTimeout(finish, ms);
+    signal?.addEventListener("abort", finish, { once: true });
+  });
+}
 export async function scanIntegrity(
   manifest: Manifest,
   initial: BrowserIntegrityReport,
@@ -76,6 +111,7 @@ export async function scanIntegrity(
     signal?: AbortSignal;
     onProgress?: (report: BrowserIntegrityReport) => void;
     timeoutMs?: number;
+    retryDelayMs?: number;
   } = {},
 ): Promise<BrowserIntegrityReport> {
   // Rebuild from this manifest; never inherit a prior scan's positive statuses.
@@ -86,42 +122,113 @@ export async function scanIntegrity(
   const publish = () =>
     options.onProgress?.({
       ...report,
-      entries: entries.map((entry) => ({ ...entry })),
+      entries: entries.map((entry) => ({
+        ...entry,
+        attempts: entry.attempts?.map((attempt) => ({ ...attempt })),
+      })),
     });
   async function worker() {
     while (cursor < pending.length && !options.signal?.aborted) {
       const entry = pending[cursor++];
-      const request = new AbortController();
-      let timedOut = false;
-      const cancel = () => request.abort();
-      options.signal?.addEventListener("abort", cancel, { once: true });
-      const timer = setTimeout(() => {
-        timedOut = true;
-        request.abort();
-      }, options.timeoutMs ?? 20000);
-      try {
-        if (!safeAssetPath(entry.path))
-          throw new Error("Unsafe portable asset path; request rejected.");
-        await verifiedAsset(entry.path, manifest, {
-          fresh: true,
-          signal: request.signal,
-        });
-        if (options.signal?.aborted) break;
-        entry.status = "VERIFIED";
+      entry.attempts = [];
+      for (
+        let attempt = 0;
+        attempt < 3 && !options.signal?.aborted;
+        attempt++
+      ) {
+        const request = new AbortController();
+        const deadline =
+          options.timeoutMs ?? retrievalDeadlineMs(entry.expected_bytes);
+        const record: IntegrityAttempt = {
+          duration_ms: 0,
+          deadline_ms: deadline,
+          outcome: "invalid",
+        };
+        const start = performance.now();
+        let timedOut = false,
+          retryable = false;
+        const cancel = () => request.abort();
+        options.signal?.addEventListener("abort", cancel, { once: true });
+        const timer = setTimeout(() => {
+          timedOut = true;
+          request.abort();
+        }, deadline);
+        try {
+          if (!safeAssetPath(entry.path))
+            throw new Error("Unsafe portable asset path; request rejected.");
+          await verifiedAsset(entry.path, manifest, {
+            fresh: true,
+            signal: request.signal,
+            onTransfer: (event) => {
+              record.http_status = event.http_status;
+              if (event.stage === "retrieved") {
+                clearTimeout(timer);
+                record.retrieval_ms = event.elapsed_ms;
+                record.bytes = event.bytes;
+              }
+              if (event.sha256) record.sha256 = event.sha256;
+            },
+          });
+          if (options.signal?.aborted) {
+            record.outcome = "canceled";
+            break;
+          }
+          entry.status = "VERIFIED";
+          record.outcome = "verified";
+          entry.reason =
+            "Retrieved bytes match the recorded byte count and browser-computed SHA-256.";
+        } catch (error) {
+          if (options.signal?.aborted) {
+            record.outcome = "canceled";
+            break;
+          }
+          const typed =
+            error instanceof AssetVerificationError ? error : undefined;
+          record.outcome = timedOut
+            ? "timeout"
+            : typed?.kind === "fetch"
+              ? "transport"
+              : typed?.kind === "checksum"
+                ? "checksum"
+                : typed?.kind === "missing"
+                  ? "missing"
+                  : "invalid";
+          record.http_status ??= typed?.httpStatus;
+          retryable =
+            timedOut ||
+            (typed?.kind === "fetch" &&
+              (typed.httpStatus === undefined ||
+                (typed.httpStatus >= 200 && typed.httpStatus < 300) ||
+                typed.httpStatus === 408 ||
+                typed.httpStatus === 429 ||
+                typed.httpStatus >= 500));
+          entry.status = typed?.kind === "missing" ? "MISSING" : "FAILED";
+          entry.reason = timedOut
+            ? "Request timed out; bytes could not be verified."
+            : String(error);
+        } finally {
+          clearTimeout(timer);
+          request.abort();
+          options.signal?.removeEventListener("abort", cancel);
+          record.duration_ms = performance.now() - start;
+          entry.attempts.push(record);
+        }
+        if (!retryable || attempt === 2) break;
+        entry.status = "UNCHECKED";
         entry.reason =
-          "Retrieved bytes match the recorded byte count and browser-computed SHA-256.";
-      } catch (error) {
-        if (options.signal?.aborted) break;
-        entry.status =
-          error instanceof AssetVerificationError && error.kind === "missing"
-            ? "MISSING"
-            : "FAILED";
-        entry.reason = timedOut
-          ? "Request timed out; bytes could not be verified."
-          : String(error);
-      } finally {
-        clearTimeout(timer);
-        options.signal?.removeEventListener("abort", cancel);
+          "Transient retrieval failure; retrying with fresh bytes (attempt " +
+          (attempt + 2) +
+          " of 3).";
+        publish();
+        await retryDelay(
+          (options.retryDelayMs ?? 250) * (attempt + 1),
+          options.signal,
+        );
+      }
+      if (options.signal?.aborted) {
+        entry.status = "UNCHECKED";
+        entry.reason = "Check canceled before verification completed.";
+        break;
       }
       entry.checked_at = new Date().toISOString();
       publish();

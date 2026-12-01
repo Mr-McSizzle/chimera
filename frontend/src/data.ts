@@ -240,11 +240,20 @@ const cache = new Map<string, Promise<ArrayBuffer>>();
 export interface AssetOptions {
   fresh?: boolean;
   signal?: AbortSignal;
+  onTransfer?: (event: AssetTransferEvent) => void;
+}
+export interface AssetTransferEvent {
+  stage: "headers" | "retrieved" | "hashed" | "verified";
+  elapsed_ms: number;
+  http_status: number;
+  bytes?: number;
+  sha256?: string;
 }
 export class AssetVerificationError extends Error {
   constructor(
     public kind: "missing" | "fetch" | "checksum" | "unregistered",
     message: string,
+    public httpStatus?: number,
   ) {
     super(message);
     this.name = "AssetVerificationError";
@@ -328,6 +337,7 @@ export async function verifiedAsset(
   const cacheKey =
     path + ":" + manifest.files[path].sha256 + ":" + manifest.files[path].bytes;
   const retrieve = async () => {
+    const start = performance.now();
     let response: Response;
     try {
       response = await fetch(
@@ -346,7 +356,13 @@ export async function verifiedAsset(
         "Could not retrieve " + path + ": " + String(error),
       );
     }
-    if (!response.ok)
+    options.onTransfer?.({
+      stage: "headers",
+      elapsed_ms: performance.now() - start,
+      http_status: response.status,
+    });
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined);
       throw new AssetVerificationError(
         response.status === 404 || response.status === 410
           ? "missing"
@@ -356,9 +372,34 @@ export async function verifiedAsset(
           " (HTTP " +
           response.status +
           ")",
+        response.status,
       );
-    const bytes = await response.arrayBuffer();
+    }
+    let bytes: ArrayBuffer;
+    try {
+      bytes = await response.arrayBuffer();
+    } catch (error) {
+      if (options.signal?.aborted) throw error;
+      throw new AssetVerificationError(
+        "fetch",
+        "Could not read " + path + ": " + String(error),
+        response.status,
+      );
+    }
+    options.onTransfer?.({
+      stage: "retrieved",
+      elapsed_ms: performance.now() - start,
+      http_status: response.status,
+      bytes: bytes.byteLength,
+    });
     const hex = await sha256Hex(bytes);
+    options.onTransfer?.({
+      stage: "hashed",
+      elapsed_ms: performance.now() - start,
+      http_status: response.status,
+      bytes: bytes.byteLength,
+      sha256: hex,
+    });
     if (
       hex !== manifest.files[path].sha256 ||
       bytes.byteLength !== manifest.files[path].bytes
@@ -367,6 +408,13 @@ export async function verifiedAsset(
         "checksum",
         "Dataset checksum mismatch: " + path,
       );
+    options.onTransfer?.({
+      stage: "verified",
+      elapsed_ms: performance.now() - start,
+      http_status: response.status,
+      bytes: bytes.byteLength,
+      sha256: hex,
+    });
     return bytes;
   };
   // Explicit checks never reuse replay's in-memory promises or HTTP cache.
