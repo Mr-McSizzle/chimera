@@ -23,8 +23,14 @@ recorded byte count and SHA-256 using `crypto.subtle.digest`. Scans bypass the
 replay's in-memory cache; normal replay keeps its caching behavior. The cache key
 also includes expected byte count so a changed size cannot reuse an old success.
 
-At most two assets are being downloaded/hashed by a scan at once. Each asset has
-a 20-second timeout. Cancellation leaves incomplete checks `UNCHECKED`.
+At most two assets are being downloaded/hashed by a scan at once. Each retrieval
+gets 20 seconds plus one second per started 64 KiB of expected data, capped at
+120 seconds. This starts after the application queue and includes browser
+scheduling, headers and body delivery. It ends before CPU hashing. Transient
+transport failures, retrieval timeouts, HTTP 408/429 and 5xx responses get at most
+two retries with fresh bytes, with 250/500 ms backoffs. Missing assets, access
+denials and checksum mismatches are terminal and are not retried. Cancellation
+also stops retries and leaves incomplete checks `UNCHECKED`.
 Progress is incremental; navigating away aborts pending scan requests. A reload
 does not restore previous positive results. Manifest changes start a new report.
 Unsafe portable paths are rejected before requesting them.
@@ -51,6 +57,11 @@ recording, image or neural output is generated.
 manifest/exporter digests, start/finish wall-clock times and scoped entries. These
 timestamps describe file verification, not simulated time or inference latency.
 No new research dataset or precomputed verification report is distributed.
+Optional per-entry attempt diagnostics retain measured duration, retrieval
+deadline, HTTP status when received, received byte count, computed hash when
+available and failure category. Prior failed attempts remain visible in the
+report even if a later attempt succeeds. Progress snapshots do not share mutable
+attempt arrays. See the [reliability investigation](integrity-reliability.md).
 
 ## Limits
 
